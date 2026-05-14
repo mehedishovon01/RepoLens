@@ -2,6 +2,8 @@
 
 Minimal Django + DRF backend for a Codebase Research AI Agent.
 
+Django + DRF API that clones a GitHub repo, runs a Gemini tool-calling agent over the codebase, and stores sessions and traces in PostgreSQL.
+
 ## Stack
 
 - Python 3.12
@@ -12,67 +14,66 @@ Minimal Django + DRF backend for a Codebase Research AI Agent.
 - ripgrep for safe code search
 - drf-spectacular for Swagger/OpenAPI docs
 
-## Run With Docker
+## What you need
+
+- Docker and Docker Compose, **or** Python 3.12 + PostgreSQL + `git` + `rg` (ripgrep)
+- A **Gemini API key** (`GEMINI_API_KEY`)
+
+## Run with Docker (recommended)
 
 ```bash
 cp .env.example .env
-# set GEMINI_API_KEY in .env (Google AI Studio / Gemini API key)
+```
+
+Edit `.env` at minimum:
+
+| Variable | Purpose |
+|----------|---------|
+| `GEMINI_API_KEY` | Required for research |
+| `DATABASE_URL` | e.g. `postgres://postgres:postgres@db:5432/repolens` for Compose |
+| `DJANGO_SECRET_KEY` | Any random string for dev |
+
+Optional admin user (creates/updates on container start if username is set):
+
+| Variable | Purpose |
+|----------|---------|
+| `DJANGO_SUPERUSER_USERNAME` | Admin login |
+| `DJANGO_SUPERUSER_EMAIL` | Admin email |
+| `DJANGO_SUPERUSER_PASSWORD` | Admin password |
+
+```bash
 docker compose up --build
 ```
-`If you setup the Super Admin credentials on the .env, then the docker up will create a super admin`
 
-You will find the URL below
-```text
-http://localhost:8000/admin
-```
+On start, the web container **runs migrations**, **collectstatic**, then Gunicorn.
 
+- App: http://localhost:8000
+- Swagger: http://localhost:8000/api/v1/schema/swagger-ui/
+- Admin (if superuser env is set): http://localhost:8000/admin/
 
-The web service waits for Postgres, runs migrations, collects static files, and starts Gunicorn on `http://localhost:8000`.
+Postgres from your machine: localhost:5433 → container port `5432`.
 
-Postgres is available from the host at `localhost:5433`. Inside Docker, the app connects to `db:5432`.
+## Database migrations
 
-## API Docs
+**Docker:** handled automatically in `docker-entrypoint.sh` (`migrate --noinput`).
 
-Use `localhost` in the browser:
+## API (quick test)
 
-```text
-http://localhost:8000/api/v1/schema/swagger-ui/
-```
-
-OpenAPI schema:
-
-```text
-http://localhost:8000/api/v1/schema/
-```
-
-## API
-
-The JSON API does not use session authentication, so you do not need a CSRF token for `curl` or Swagger `Try it out` (omit `X-CSRFTOKEN` and cookies unless you add session auth later).
-
-Create a research session:
+No CSRF header needed for these JSON endpoints.
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/research/ \
+curl -s -X POST http://localhost:8000/api/v1/research/ \
   -H "Content-Type: application/json" \
-  -d '{"repo_url":"https://github.com/django/django.git","question":"Where are URL routes handled?"}'
+  -d '{"repo_url":"https://github.com/owner/public-repo.git","question":"How is routing set up?"}'
+
+curl -s http://localhost:8000/api/v1/sessions/
+curl -s http://localhost:8000/api/v1/sessions/1/
 ```
 
-List sessions:
-
-```bash
-curl http://localhost:8000/api/v1/sessions/
-```
-
-Session detail:
-
-```bash
-curl http://localhost:8000/api/v1/sessions/1/
-```
+Use **`localhost`** in the browser, not `0.0.0.0`.
 
 ## Notes
 
-Repositories are cloned under `/repositories` by default. Set `REPOSITORIES_ROOT` to change this.
-
-Only public repositories are supported by default. Private or inaccessible repositories return a structured `400` response.
-
-The agent does not load a full repository into memory. It uses bounded `rg` searches and limited file reads, and stores sessions, tool calls, and findings in PostgreSQL.
+- Repos clone under `/repositories` in Docker (override with `REPOSITORIES_ROOT`).
+- Public repos work out of the box; private repos need credentials (not wired in this minimal setup).
+- Agent uses bounded search and file reads; tool calls and findings are stored in the DB.
