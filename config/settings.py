@@ -157,5 +157,5 @@ GEMINI_OPENAI_BASE_URL = os.getenv(
     "https://generativelanguage.googleapis.com/v1beta/openai/",
 )
 REPOSITORIES_ROOT = Path(os.getenv("REPOSITORIES_ROOT", "/repositories"))
-MAX_AGENT_STEPS = int(os.getenv("MAX_AGENT_STEPS", "6"))
+MAX_AGENT_STEPS = int(os.getenv("MAX_AGENT_STEPS", "10"))
 TOOL_OUTPUT_MAX_CHARS = int(os.getenv("TOOL_OUTPUT_MAX_CHARS", "12000"))
