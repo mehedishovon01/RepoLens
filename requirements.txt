@@ -1,0 +1,12 @@
+Django>=5.0,<6.0
+djangorestframework>=3.15,<4.0
+dj-database-url>=2.2,<3.0
+psycopg[binary]>=3.2,<4.0
+GitPython>=3.1,<4.0
+openai>=1.40,<2.0
+python-dotenv>=1.0,<2.0
+gunicorn>=22.0,<24.0
+whitenoise>=6.7,<7.0
+drf-spectacular>=0.27,<0.28 # OpenAPI 3 schema generation library with explicit focus on extensibility, customizability and client generation.
+drf-spectacular-sidecar==2024.7.1 # Sidecar for drf-spectacular to serve the schema at /schema/
+icecream==2.1.3

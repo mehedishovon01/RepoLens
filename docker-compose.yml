@@ -1,0 +1,49 @@
+# docker-compose.yml for RepoLens
+# This docker-compose.yml file is used to start the Django application and the PostgreSQL database.
+# https://docs.docker.com/compose/
+services:
+  # PostgreSQL database
+  db:
+    # PostgreSQL database
+    image: postgres:16
+    # Environment variables
+    environment:
+      POSTGRES_DB: repolens
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    # Ports
+    ports:
+      - "5433:5432"
+    # Volumes
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Healthcheck
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d repolens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      
+  # Django application
+  web:
+    # Build the Django application
+    build: .
+    entrypoint: ["/app/docker-entrypoint.sh"]
+    # Environment variables
+    env_file: .env
+    # Ports
+    ports:
+      - "8000:8000"
+    # Dependencies
+    depends_on:
+      db:
+        condition: service_healthy
+    # Volumes
+    volumes:
+      - .:/app
+      - repositories:/repositories
+
+# Volumes for the Django application and the PostgreSQL database
+volumes:
+  postgres_data:
+  repositories:
