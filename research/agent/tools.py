@@ -158,8 +158,6 @@ def read_file(repo_path: str, file_path: str, max_lines: int = DEFAULT_READ_LINE
     }
 
 
-# --- lightweight symbol index + summary (used by get_file_summary / FileCache) ---
-
 _PY_DEF = re.compile(r"^(\s*)(?:async\s+)?def\s+(\w+)\s*\(")
 _PY_CLASS = re.compile(r"^(\s*)class\s+(\w+)\s*[\(:]")
 _JS_FUNC = re.compile(

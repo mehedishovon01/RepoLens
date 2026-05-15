@@ -1,9 +1,6 @@
-"""Link findings to read_file tool calls and infer symbol names from tool payloads."""
 from __future__ import annotations
-
 import re
 from pathlib import PurePosixPath
-
 from research.models import ToolCall
 
 
